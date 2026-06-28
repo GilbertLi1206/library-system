@@ -1,0 +1,28 @@
+# ============================================================
+# application-example.yml
+# 請複製此檔為 application.yml 並填入實際設定值。
+# application.yml 已列入 .gitignore，請勿將真實密碼提交版控。
+# ============================================================
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/library_db?useSSL=false&serverTimezone=Asia/Taipei&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}          # 建議以環境變數注入
+    password: ${DB_PASSWORD:your_password}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 30000
+
+app:
+  jwt:
+    # 簽章密鑰：建議使用 256-bit Base64 字串，以環境變數注入
+    secret: ${JWT_SECRET:change-me-to-a-very-long-random-base64-encoded-secret-key}
+    # Token 有效期：86400 秒 = 24 小時
+    expiration-ms: 86400000
+
+  cors:
+    allowed-origins: http://localhost:5173
+
+server:
+  port: 8080
