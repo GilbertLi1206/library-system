@@ -1,0 +1,21 @@
+#!/bin/sh
+# Maven Wrapper Script
+# Licensed to the Apache Software Foundation (ASF)
+
+set -e
+
+MAVEN_WRAPPER_JAR=".mvn/wrapper/maven-wrapper.jar"
+MAVEN_WRAPPER_PROPERTIES=".mvn/wrapper/maven-wrapper.properties"
+MVNW_VERBOSE=false
+
+# Download wrapper jar if not present
+if [ ! -f "$MAVEN_WRAPPER_JAR" ]; then
+    DOWNLOAD_URL=$(grep distributionUrl "$MAVEN_WRAPPER_PROPERTIES" | sed 's/distributionUrl=//')
+    if command -v curl > /dev/null; then
+        curl -o "$MAVEN_WRAPPER_JAR" -L "$DOWNLOAD_URL" 2>/dev/null
+    elif command -v wget > /dev/null; then
+        wget -q -O "$MAVEN_WRAPPER_JAR" "$DOWNLOAD_URL"
+    fi
+fi
+
+exec java -jar "$MAVEN_WRAPPER_JAR" "$@"
