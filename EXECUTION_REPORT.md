@@ -49,9 +49,9 @@ library-system/
 ├── EXECUTION_REPORT.md
 ├── .gitignore
 ├── DB/
-│   ├── 01_schema.sql              ← DDL: 4 張表、索引、外鍵
-│   ├── 02_stored_procedures.sql   ← 8 個 SP（含 Transaction 控制）
-│   └── 03_seed_data.sql           ← 7 筆書籍、14 筆庫存
+│   ├── 01_schema.sql              - DDL: 4 張表、索引、外鍵
+│   ├── 02_stored_procedures.sql   - 8 個 SP（含 Transaction 控制）
+│   └── 03_seed_data.sql           - 7 筆書籍、14 筆庫存
 ├── backend/
 │   ├── mvnw, mvnw.cmd
 │   ├── .mvn/wrapper/maven-wrapper.properties
@@ -145,7 +145,7 @@ library-system/
 | 欄位 | 型別 | 說明 |
 |------|------|------|
 | inventory_id | BIGINT PK AUTO_INCREMENT | 主鍵 |
-| isbn | VARCHAR(20) NOT NULL FK→book | 對應書籍 |
+| isbn | VARCHAR(20) NOT NULL FK->book | 對應書籍 |
 | store_time | DATETIME NOT NULL DEFAULT NOW() | 入庫時間 |
 | status | VARCHAR(10) NOT NULL DEFAULT '在庫' | 狀態 |
 
@@ -157,8 +157,8 @@ library-system/
 | 欄位 | 型別 | 說明 |
 |------|------|------|
 | record_id | BIGINT PK AUTO_INCREMENT | 主鍵 |
-| user_id | BIGINT NOT NULL FK→user | 借閱者 |
-| inventory_id | BIGINT NOT NULL FK→inventory | 庫存書 |
+| user_id | BIGINT NOT NULL FK->user | 借閱者 |
+| inventory_id | BIGINT NOT NULL FK->inventory | 庫存書 |
 | borrowing_time | DATETIME NOT NULL DEFAULT NOW() | 借出時間 |
 | return_time | DATETIME NULL | 歸還時間（NULL=未還） |
 
@@ -230,9 +230,9 @@ FOR UPDATE;   -- 鎖定此列，防止兩人同時借走同一本書
 
 | 類別 | 職責 |
 |------|------|
-| `AuthService` | BCrypt 雜湊密碼 → 呼叫 UserRepository → SP 結果碼轉換為業務例外 |
+| `AuthService` | BCrypt 雜湊密碼、呼叫 UserRepository、SP 結果碼轉換為業務例外 |
 | `BookService` | 委託 BookRepository 查詢 |
-| `BorrowService` | 呼叫 BorrowRepository → SP 結果碼轉換為業務例外；user_id 由 Controller 傳入（來源是 JWT）|
+| `BorrowService` | 呼叫 BorrowRepository、SP 結果碼轉換為業務例外；user_id 由 Controller 傳入（來源是 JWT）|
 
 ### 資料層 `data`
 
@@ -251,7 +251,7 @@ FOR UPDATE;   -- 鎖定此列，防止兩人同時借走同一本書
 | `config` | `SecurityConfig` | Spring Security 過濾鏈、JWT 整合、安全標頭 |
 | `config` | `CorsConfig` | 僅允許 localhost:5173 |
 | `security` | `JwtUtil` | JWT 產生（`generateToken`）/ 驗證（`isTokenValid`）/ 解析 |
-| `security` | `JwtAuthFilter` | OncePerRequestFilter：驗證 Bearer Token → 設置 SecurityContext |
+| `security` | `JwtAuthFilter` | OncePerRequestFilter：驗證 Bearer Token 後設置 SecurityContext |
 | `exception` | `BusinessException` | 可預期的業務錯誤（含 code）|
 | `exception` | `GlobalExceptionHandler` | @RestControllerAdvice：統一轉換例外為 ApiResponse |
 | `constant` | `ResultCode` | SP 結果碼常數定義 |
@@ -336,19 +336,19 @@ FOR UPDATE;   -- 鎖定此列，防止兩人同時借走同一本書
 - **回應**：`{ "data": [{ "inventoryId": 1, "isbn": "...", "storeTime": "...", "status": "在庫" }] }`
 
 ### POST /api/borrow
-- **需登入**：✅（Bearer JWT）
+- **需登入**：是（Bearer JWT）
 - **請求**：`{ "inventoryId": 1 }`
 - **回應（成功）**：`{ "code": 0, "message": "成功", "data": null }`
 - **錯誤**：`-1` 查無庫存 / `-2` 非可借閱狀態 / `401` 未登入
 
 ### POST /api/return
-- **需登入**：✅
+- **需登入**：是
 - **請求**：`{ "inventoryId": 1 }`
 - **回應（成功）**：`{ "code": 0, "message": "成功", "data": null }`
 - **錯誤**：`-1` 無進行中借閱 / `-3` 非本人借閱
 
 ### GET /api/records
-- **需登入**：✅
+- **需登入**：是
 - **回應**：
 ```json
 { "data": [{
@@ -427,11 +427,11 @@ npm run build
 輸出：
 ```
 vite v5.4.21 building for production...
-✓ 92 modules transformed.
+92 modules transformed.
 dist/index.html                  0.46 kB │ gzip:  0.30 kB
 dist/assets/index-BhFbvVS2.css   3.10 kB │ gzip:  1.10 kB
 dist/assets/index-Bfh2bSDB.js  139.97 kB │ gzip: 50.57 kB
-✓ built in 3.27s
+built in 3.27s
 ```
 
 ### 伺服器啟動（閘門 D）
@@ -463,7 +463,7 @@ npm run dev
 輸出：
 ```
   VITE v5.4.21  ready in 398 ms
-  ➜  Local:   http://localhost:5173/
+  Local:   http://localhost:5173/
 ```
 
 ---
@@ -669,11 +669,11 @@ cd library-system/backend
 cd library-system/frontend
 npm install
 npm run dev
-# 等待看到：➜  Local:   http://localhost:5173/
+# 等待看到：Local:   http://localhost:5173/
 
 # ── 步驟 5：開啟瀏覽器 ─────────────────────────
 # 前往 http://localhost:5173
-# 操作流程：註冊 → 登入 → 書籍列表 → 借書 → 我的借閱 → 還書
+# 操作流程：註冊 -> 登入 -> 書籍列表 -> 借書 -> 我的借閱 -> 還書
 ```
 
 ---
@@ -707,29 +707,29 @@ npm run dev
 
 | 題目需求 | 實作位置 | 完成狀態 |
 |---------|---------|---------|
-| 手機號碼註冊且不可重複 | `sp_register_user`（FOR UPDATE + UNIQUE 索引）/ `RegisterRequest` (@Pattern) | ✅ 完成 |
-| 登入驗證（BCrypt 比對） | `AuthService.login()` / `BCryptPasswordEncoder.matches()` | ✅ 完成 |
-| 僅登入者可借還書 | `SecurityConfig`（authorizeHttpRequests）/ `JwtAuthFilter` / `BorrowController`（Authentication） | ✅ 完成 |
-| 每本（庫存）書同時僅能借一次 | `sp_borrow_book`（`SELECT ... FOR UPDATE` + status 狀態機 '在庫'→'出借中'）| ✅ 完成 |
-| 借書改狀態 + 新增借閱紀錄 | `sp_borrow_book`（UPDATE inventory + INSERT borrowing_record）| ✅ 完成 |
-| 還書改狀態 + 更新歸還時間 | `sp_return_book`（UPDATE inventory + UPDATE borrowing_record.return_time）| ✅ 完成 |
-| Transaction（借還書） | `sp_borrow_book` / `sp_return_book`（START TRANSACTION / COMMIT / ROLLBACK）| ✅ 完成 |
-| 三層架構（前端/後端/DB） | Vue 前端 + Spring Boot 後端 + MySQL DB | ✅ 完成 |
-| 後端四層架構 | presentation / business / data / common 套件 | ✅ 完成 |
-| Vue 前端 | Vue 3 + Vite + Vue Router + Pinia + Axios | ✅ 完成 |
-| Spring Boot 後端 | Spring Boot 3.2.5 | ✅ 完成 |
-| RESTful API | AuthController / BookController / BorrowController | ✅ 完成 |
-| Maven 建置 | pom.xml + mvnw / mvnw.cmd | ✅ 完成 |
-| Stored Procedure 存取 | SimpleJdbcCall（UserRepository / BookRepository / BorrowRepository）| ✅ 完成 |
-| DDL/DML 於 DB 資料夾 | `DB/01_schema.sql` / `02_stored_procedures.sql` / `03_seed_data.sql` | ✅ 完成 |
-| 防 SQL Injection | 所有 DB 存取透過 SP + CallableStatement 參數化，無字串拼接 SQL | ✅ 完成 |
-| 防 XSS | Spring Security 安全標頭（nosniff/DENY/CSP）+ Bean Validation + 無 v-html | ✅ 完成 |
-| 密碼加鹽雜湊 | `BCryptPasswordEncoder`（自動含 salt）/ `encode()` 存入 / `matches()` 比對 | ✅ 完成 |
-| user_id 取自 JWT 非前端傳入 | `BorrowController` 從 `authentication.getPrincipal()` 取得 userId | ✅ 完成 |
-| CORS 設定 | `CorsConfig`：僅允許 localhost:5173 | ✅ 完成 |
-| JWT 驗證機制 | `JwtUtil` / `JwtAuthFilter` / SecurityConfig | ✅ 完成 |
-| .gitignore | 排除 target/、node_modules/、IDE 檔、application.yml | ✅ 完成 |
-| README | 環境需求、DB 建置、啟動步驟、API 列表 | ✅ 完成 |
+| 手機號碼註冊且不可重複 | `sp_register_user`（FOR UPDATE + UNIQUE 索引）/ `RegisterRequest` (@Pattern) | 完成 |
+| 登入驗證（BCrypt 比對） | `AuthService.login()` / `BCryptPasswordEncoder.matches()` | 完成 |
+| 僅登入者可借還書 | `SecurityConfig`（authorizeHttpRequests）/ `JwtAuthFilter` / `BorrowController`（Authentication） | 完成 |
+| 每本（庫存）書同時僅能借一次 | `sp_borrow_book`（`SELECT ... FOR UPDATE` + status 狀態機 '在庫'->'出借中'）| 完成 |
+| 借書改狀態 + 新增借閱紀錄 | `sp_borrow_book`（UPDATE inventory + INSERT borrowing_record）| 完成 |
+| 還書改狀態 + 更新歸還時間 | `sp_return_book`（UPDATE inventory + UPDATE borrowing_record.return_time）| 完成 |
+| Transaction（借還書） | `sp_borrow_book` / `sp_return_book`（START TRANSACTION / COMMIT / ROLLBACK）| 完成 |
+| 三層架構（前端/後端/DB） | Vue 前端 + Spring Boot 後端 + MySQL DB | 完成 |
+| 後端四層架構 | presentation / business / data / common 套件 | 完成 |
+| Vue 前端 | Vue 3 + Vite + Vue Router + Pinia + Axios | 完成 |
+| Spring Boot 後端 | Spring Boot 3.2.5 | 完成 |
+| RESTful API | AuthController / BookController / BorrowController | 完成 |
+| Maven 建置 | pom.xml + mvnw / mvnw.cmd | 完成 |
+| Stored Procedure 存取 | SimpleJdbcCall（UserRepository / BookRepository / BorrowRepository）| 完成 |
+| DDL/DML 於 DB 資料夾 | `DB/01_schema.sql` / `02_stored_procedures.sql` / `03_seed_data.sql` | 完成 |
+| 防 SQL Injection | 所有 DB 存取透過 SP + CallableStatement 參數化，無字串拼接 SQL | 完成 |
+| 防 XSS | Spring Security 安全標頭（nosniff/DENY/CSP）+ Bean Validation + 無 v-html | 完成 |
+| 密碼加鹽雜湊 | `BCryptPasswordEncoder`（自動含 salt）/ `encode()` 存入 / `matches()` 比對 | 完成 |
+| user_id 取自 JWT 非前端傳入 | `BorrowController` 從 `authentication.getPrincipal()` 取得 userId | 完成 |
+| CORS 設定 | `CorsConfig`：僅允許 localhost:5173 | 完成 |
+| JWT 驗證機制 | `JwtUtil` / `JwtAuthFilter` / SecurityConfig | 完成 |
+| .gitignore | 排除 target/、node_modules/、IDE 檔、application.yml | 完成 |
+| README | 環境需求、DB 建置、啟動步驟、API 列表 | 完成 |
 
 ---
 

@@ -54,14 +54,18 @@ async function handleLogin() {
 <style scoped>
 .auth-page { display: flex; justify-content: center; padding-top: 3rem; }
 .auth-card { width: 100%; max-width: 420px; }
-h2 { margin-bottom: 1.5rem; color: #1a3a6c; }
+h2 { margin-bottom: 1.5rem; color: var(--text-1); font-weight: 600; font-size: 1.3rem; }
 .form-group { margin-bottom: 1rem; }
-.form-group label { display: block; margin-bottom: 0.3rem; font-size: 0.9rem; color: #555; }
+.form-group label { display: block; margin-bottom: 0.3rem; font-size: 0.9rem; color: var(--text-2); }
 .form-group input {
-  width: 100%; padding: 0.6rem; border: 1px solid #ccc;
-  border-radius: 4px; font-size: 1rem;
+  width: 100%; padding: 0.6rem 0.7rem; border: 1px solid var(--card-border);
+  border-radius: var(--radius-ctrl); font-size: 1rem; transition: .16s ease;
+}
+.form-group input:focus {
+  outline: none; border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(0,161,155,.15);
 }
 .btn { width: 100%; margin-top: 0.5rem; padding: 0.7rem; }
-.alt-link { margin-top: 1rem; text-align: center; font-size: 0.9rem; }
-.alt-link a { color: #1a3a6c; }
+.alt-link { margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-2); }
+.alt-link a { color: var(--brand); }
 </style>

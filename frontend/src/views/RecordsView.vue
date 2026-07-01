@@ -1,6 +1,8 @@
 <template>
   <div>
-    <h2 class="page-title">我的借閱紀錄</h2>
+    <div class="page-head">
+      <span class="accent-bar"></span><h2>我的借閱紀錄</h2>
+    </div>
     <p v-if="loading" class="loading">載入中...</p>
     <p v-else-if="error" class="msg-error">{{ error }}</p>
     <p v-else-if="records.length === 0" class="empty">目前沒有借閱紀錄。</p>
@@ -9,7 +11,7 @@
       <div v-for="rec in records" :key="rec.recordId" class="card record-card">
         <div class="record-header">
           <h3 class="book-name">{{ rec.bookName }}</h3>
-          <span class="tag" :class="rec.isReturned ? 'tag-available' : 'tag-unavailable'">
+          <span class="tag" :class="rec.isReturned ? 'tag-unavailable' : 'tag-available'">
             {{ rec.isReturned ? '已歸還' : '借閱中' }}
           </span>
         </div>
@@ -21,7 +23,7 @@
         <!-- 還書按鈕：僅未歸還的書才顯示 -->
         <button
           v-if="!rec.isReturned"
-          class="btn btn-danger btn-sm"
+          class="btn btn-outline btn-sm"
           @click="handleReturn(rec.inventoryId, rec.recordId)"
           :disabled="returning[rec.recordId]"
         >
@@ -83,12 +85,12 @@ function formatDate(dt) {
 </script>
 
 <style scoped>
-.page-title { color: #1a3a6c; margin-bottom: 1.5rem; }
-.loading, .empty { color: #888; }
+.page-head { margin-bottom: 1.2rem; }
+.loading, .empty { color: var(--text-3); }
 .records-list { display: flex; flex-direction: column; gap: 1rem; }
 .record-card { display: flex; flex-direction: column; gap: 0.4rem; }
 .record-header { display: flex; justify-content: space-between; align-items: center; }
-.book-name { font-size: 1.05rem; color: #1a3a6c; }
-.meta { font-size: 0.85rem; color: #666; }
+.book-name { font-size: 1.05rem; font-weight: 600; color: var(--text-1); }
+.meta { font-size: 0.85rem; color: var(--text-2); }
 .btn-sm { margin-top: 0.3rem; padding: 0.3rem 0.8rem; font-size: 0.85rem; width: fit-content; }
 </style>

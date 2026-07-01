@@ -61,7 +61,7 @@ public class AuthService {
     }
 
     /**
-     * 使用者登入：查詢使用者 → BCrypt 比對 → 產生 JWT → 更新登入時間。
+     * 使用者登入：查詢使用者、BCrypt 比對、產生 JWT、更新登入時間。
      */
     public LoginResponse login(String phoneNumber, String rawPassword) {
         Map<String, Object> userRow = userRepository.getUserForLogin(phoneNumber);

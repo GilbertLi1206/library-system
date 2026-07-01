@@ -1,6 +1,9 @@
 <template>
   <div>
-    <h2 class="page-title">書籍列表</h2>
+    <div class="page-head">
+      <span class="accent-bar"></span><h2>書籍列表</h2>
+    </div>
+    <p v-if="!loading && !error" class="page-subtitle">共 {{ books.length }} 本書籍</p>
     <p v-if="loading" class="loading">載入中...</p>
     <p v-else-if="error" class="msg-error">{{ error }}</p>
 
@@ -17,7 +20,7 @@
         <p class="book-isbn">ISBN：{{ book.isbn }}</p>
 
         <!-- 庫存明細展開 -->
-        <button class="btn btn-primary btn-sm" @click="toggleInventory(book.isbn)">
+        <button class="btn btn-primary btn-inventory-toggle" @click="toggleInventory(book.isbn)">
           {{ expanded[book.isbn] ? '收起庫存' : '查看庫存' }}
         </button>
 
@@ -135,19 +138,24 @@ function formatDate(dt) {
 </script>
 
 <style scoped>
-.page-title { color: #1a3a6c; margin-bottom: 1.5rem; }
-.loading { color: #888; }
-.book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.2rem; }
+.loading { color: var(--text-3); }
+.book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 .book-card { display: flex; flex-direction: column; gap: 0.5rem; }
+.book-card:hover {
+  border-color: var(--card-border-hover);
+  box-shadow: 0 6px 18px rgba(0,161,155,.10);
+  transform: translateY(-2px);
+}
 .book-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
-.book-title { font-size: 1.05rem; color: #1a3a6c; flex: 1; }
-.book-author { font-size: 0.85rem; color: #666; }
-.book-intro { font-size: 0.85rem; color: #555; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.book-isbn { font-size: 0.75rem; color: #aaa; }
+.book-title { font-size: 1.05rem; font-weight: 600; color: var(--text-1); flex: 1; }
+.book-author { font-size: 0.85rem; color: var(--text-2); }
+.book-intro { font-size: 0.85rem; color: var(--text-2); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.book-isbn { font-size: 0.75rem; color: var(--text-3); font-family: monospace; }
+.btn-inventory-toggle { width: 100%; padding: 9px 0; }
 .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
 .inventory-list { margin-top: 0.8rem; }
 .inv-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.inv-table th, .inv-table td { border: 1px solid #eee; padding: 0.4rem 0.5rem; text-align: left; }
-.inv-table th { background: #f0f4f8; }
-.hint { font-size: 0.8rem; color: #999; }
+.inv-table th, .inv-table td { border: 1px solid var(--card-border); padding: 0.4rem 0.5rem; text-align: left; }
+.inv-table th { background: var(--brand-tint); color: var(--brand-deep); }
+.hint { font-size: 0.8rem; color: var(--text-3); }
 </style>

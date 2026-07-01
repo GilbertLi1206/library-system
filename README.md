@@ -62,9 +62,9 @@ npm run dev
 | POST | `/api/auth/login` | 否 | 登入，回傳 JWT |
 | GET  | `/api/books` | 否 | 書籍清單（含可借閱數）|
 | GET  | `/api/books/{isbn}/inventory` | 否 | 某書庫存明細 |
-| POST | `/api/borrow` | ✅ | 借書（body: `{ inventoryId }`）|
-| POST | `/api/return` | ✅ | 還書（body: `{ inventoryId }`）|
-| GET  | `/api/records` | ✅ | 當前使用者借閱紀錄 |
+| POST | `/api/borrow` | 是 | 借書（body: `{ inventoryId }`）|
+| POST | `/api/return` | 是 | 還書（body: `{ inventoryId }`）|
+| GET  | `/api/records` | 是 | 當前使用者借閱紀錄 |
 
 ### 統一回應格式
 
