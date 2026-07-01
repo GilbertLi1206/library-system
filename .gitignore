@@ -25,3 +25,9 @@ frontend/dist/
 # OS
 .DS_Store
 Thumbs.db
+
+# 開發過程暫存檔與編輯器設定
+findings.md
+progress.md
+task_plan.md
+.vscode/
